@@ -1,4 +1,4 @@
 # scTHI examples and results
-```{python}
+```{r}
 x=1
 ```
