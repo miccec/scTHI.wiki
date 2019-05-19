@@ -22,8 +22,9 @@ Malignant <- rownames(H3K27.meta)[H3K27.meta$Type == "Malignant"]
 Immune <- rownames(H3K27.meta)[H3K27.meta$Type == "Immune cell"]
 ```
 ### Run scTHI.score
-The function `scTHI.score` can be used  to detect significant ligand-receptor interactions occurring between cancer and immune cells. The function uses a set of 1implements an R version of CellPhoneDB tool [2], and includes a set of filters to make more stringent and efficient the analysis. In particular, a score is computed for each interaction pair. This score does not simply reflect the average expression of the two partners in the interaction pair, but indicates the percentage of cells that express the interaction pair at the top of the ordered gene list. Furthermore, it consider a gene expressed in a cell, only if it is in the top 10% of the ranked gene list, as set in `topRank` argument. 
-Important to consider is that interactions are not symmetric, so partnerA expression is considered on the first cluster (in the example the Malignant cells), and partnerB expression is considered on the second cluster (i.e. Immune cells). 
+The function `scTHI.score` can be used  to detect significant ligand-receptor interactions occurring between cancer and immune cells. The function uses a dataset of 1031 ligand-receptor pairs to identify those which are significantly enriched between pairs clusters of your dataset. A score is computed for each interaction pair. This score does not simply reflect the average expression of the two partners in the interaction pair, it is rather based on the percentage of cells that express the interaction pair at the top of the ordered gene list. It considers a gene expressed in a cell, only if it is in the top 10% of the ranked gene list, as set in `topRank` argument.  
+Interactions are not symmetric, so partnerA expression is considered on the first cluster (in the example the Malignant cells), and partnerB expression is considered on the second cluster (i.e. Immune cells). 
+A p-value for each pair is computed, based on a null model from random permutations of data, and  and only significant interaction pairs are reported.
 
 ```
 BCH836.result <- scTHI.score(expMat = H3K27, cellCusterA = Malignant, cellCusterB = Immune, 
@@ -35,7 +36,7 @@ BCH836.result <- scTHI.score(expMat = H3K27, cellCusterA = Malignant, cellCuster
 ## [1] "THY1_ITGAX:ITGB2" "PTN_PLXNB2"       "KLRC2_HLA-E"     
 ## [4] "THY1_ITGB2:ITGAM"
 ```
-As result are shown only significant interaction pairs, for which partner A and partner B are expressed in at least 50% of the cells of the respective clusters, as set in `filterCutoff` argument. P-value computation is optional and is estimated by permuting the mates of interaction pairs. Result also includes two columns with the average expression values of each partner in the respective clusters.
+For which partner A and partner B are expressed in at least 50% of the cells of the respective clusters, as set in `filterCutoff` argument. P-value computation is optional and is estimated by permuting the mates of interaction pairs. Result also includes two columns with the average expression values of each partner in the respective clusters.
 ```
 head(BCH836.result$result)
 ##                    interationPair interactionType partnerA    partnerB
@@ -54,7 +55,7 @@ head(BCH836.result$result)
 ## KLRC2_HLA-E                    1.00            10.49  0.75        0.02
 ## THY1_ITGB2:ITGAM               0.62      9.18 # 6.85  0.69        0.02
 ```
-An easier way to view results is to use the function `scTHI.plotResult`. Setting the argument `plotType` as "score" it is possible to display the score of each pair through barplots. The number of asterisks indicates significance. Otherwise, setting the argument `plotType` as "pair", for each pair are shown bar plots displaying the percentage of cells in each cluster expressing partner A and partner B, respectively.
+The function `scTHI.plotResult` with argument `plotType` as "score" displays the score of each significant  pair through barplots. The number of asterisks indicates significance. Otherwise, setting the argument `plotType` as "pair", for each pair are shown bar plots displaying the percentage of cells in each cluster expressing partner A and partner B, respectively.
 ```
 scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "score")
 ```
@@ -65,7 +66,7 @@ scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "pair",
 ````
 [[images/plotScore2.png]]
 
-Another useful way to explore results is the visualization of the entire data set through the t-SNE plot. scTHI allows the user to compute the non linear dimensionality reduction of data using the scTHI.runTsne function based on the Rtsne R package [3].
+Another useful way to explore results is the visualization of the entire data set through the t-SNE plot. scTHI allows the user to compute the non-linear dimensionality reduction of data using the scTHI.runTsne function based on the Rtsne R package [3].
 ````
 BCH836.result <- scTHI.runTsne(scTHIresult = BCH836.result)
 ````
@@ -84,7 +85,7 @@ scTHI.plotPairs(scTHIresult = BCH836.result, cexPoint = 0.8, interactionToplot =
 The THY1 gene appears uniformly expressed in tumor cells, and in according to results table, it was expressed in 76% of malignant cells at the top 10% of the ranked gene list of each cell. On the other hand the ITGAX-ITGB2 complex is highly specific of the Immune cluster, where it is expressed by 92% of the cells at the top 10% of the ranked gene list of each cell.
 
 ### Tumor microenvironment classification
-Another important problem in study tumor-host interaction, is the exact classification of all cell types that make up the tumor microenvironment. Generally, tools for single cell data analysis are based on the use of marker genes to classify different cell types identified by clustering approaches. This strategy is not always the most accurate, so we propose a different approach to the classification of TME based on gene signature enrichment analysis. The `TME.classification` implements the Mann-Whitney-Wilcoxon Gene Set Test (MWW-GST) algorithm [4] and tests for each cell the enrichment of a collection of signatures of different cell types, with greater interest for the Immune System and the Central Nervous System cells. Thus, each cell is associated with a specific phenotype based on the more significant enriched gene set. 
+Another important problem in study tumor-host interaction is the classification of all cell types that make up the tumor microenvironment. Generally, tools for single cell data analysis are based on the use of marker genes to classify different cell types identified by clustering approaches. This strategy is not always the most accurate, our approach uses a different method for the classification of TME based on gene signature enrichment analysis. The `TME.classification` implements the Mann-Whitney-Wilcoxon Gene Set Test (MWW-GST) algorithm [4] and tests for each cell the enrichment of a collection of signatures of different cell types, with greater interest for the Immune System and the Central Nervous System cells. Thus, each cell is associated with a specific phenotype based on the more significant enriched gene set. 
 Let's try to classify the TME cells of the BCH836 patient, excluding malignant cells from the dataset.
 ````
 Tme.cells <- rownames(H3K27.meta)[which(H3K27.meta$Type != "Malignant")]
