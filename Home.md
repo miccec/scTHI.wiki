@@ -8,6 +8,7 @@ library(devtools)
 install_github("miccec/yaGST")
 install_github("miccec/scTHI")
 library(scTHI)
+```
 
 ### Input Data
 As input, the scTHI package expects a matrix of count data (or normalized counts) obtained from single cell RNA-seq experiment, where rows are genes presented with Hugo Symbols and columns are cells. For a practical demonstration, let's use the scRNA-seq data available on the Broad Institute Single-Cell Portal (https://portals.broadinstitute.org/single_cell/study/single-cell-analysis-in-pediatric-midline-gliomas-withhistone-h3k27m-mutation) [1]. The dataset provides 3,321 scRNA-seq profiles from six primary Glioma (H3K27M-glioma), and includes both malignant cells and several tumor microenvironment cell types, as immune cells and oligodendrocytes. Our goal is to identify the significant ligand-receptor interactions that are established between cancer and immune cells present in the tumor microenvironment. For this reason, after downloading H3K27M-glioma data we preprocessed them, selecting only one sample of interest (i.e. BCH836), removing zero genes, trasforming data in TMP e log2, and appling quantile normalization. Processed data can be loaded as follows:
@@ -20,8 +21,6 @@ H3K27.meta includes the annotation of each cell, so as to identify the tumor cel
 
 ```
 table(H3K27.meta$Type)
-
-```
  ## 
  ##          Filter     Immune cell       Malignant Oligodendrocyte 
  ##               2              53             438              34
