@@ -10,5 +10,5 @@ install_github("miccec/scTHI")
 library(scTHI)
 ```
 Here some guided examples of the use of scTHI:
-* 
-[Analysis of glioma single cells data from Fibin et al Science 2018](https://github.com/miccec/scTHI/wiki/Analysis-of-cell-in-Fibin-et-al.-Science-2018)https://github.com/miccec/scTHI/wiki/Analysis-of-cell-in-Fibin-et-al.-Science-2018
+
+* [Analysis of glioma single cells data from Fibin et al Science 2018](https://github.com/miccec/scTHI/wiki/Analysis-of-cell-in-Fibin-et-al.-Science-2018)https://github.com/miccec/scTHI/wiki/Analysis-of-cell-in-Fibin-et-al.-Science-2018
