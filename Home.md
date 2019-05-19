@@ -7,6 +7,7 @@ The scTHI package provides some useful functions to identify and visualize the c
 library(devtools)
 install_github("miccec/yaGST")
 install_github("miccec/scTHI")
+library(yaGST)
 library(scTHI)
 ```
 Here some guided examples of the use of scTHI:
