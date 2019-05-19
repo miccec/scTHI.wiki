@@ -21,9 +21,11 @@ H3K27.meta includes the annotation of each cell, so as to identify the tumor cel
 
 ```
 table(H3K27.meta$Type)
-## 
-##          Filter     Immune cell       Malignant Oligodendrocyte 
-##               2              53             438              34
+
+```
+> ## 
+> ##          Filter     Immune cell       Malignant Oligodendrocyte 
+> ##               2              53             438              34
 ```
 
 [[images/plotScore1.png]]
