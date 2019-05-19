@@ -73,3 +73,71 @@ scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "score"
 scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "pair", legendPos = "topright")
 ````
 [[images/plotScore2.png]]
+
+Another useful way to explore results is the visualization of the entire data set through the t-SNE plot. scTHI allows the user to compute the non linear dimensionality reduction of data using the scTHI.runTsne function based on the Rtsne R package [3].
+````
+BCH836.result <- scTHI.runTsne(scTHIresult = BCH836.result)
+````
+Users can decide to display on the tsne the two input clusters, i.e. Maglignant and Immune cells, or to observe the intensity of the expression of an intresting interaction pair in the whole dataset. The scTHI.plotCluster function differently labels cells on t-SNE if they belong to ClusterA or ClusterB.
+
+````
+scTHI.plotCluster(scTHIresult = BCH836.result, cexPoint = 0.8, legendPos = "bottomleft")
+````
+[[images/plotCluster.png]]
+
+On the other hand the scTHI.plotPairs function colors the cells on the t-SNE based on the expression levels of a user-defined interaction pair. For example, let’s try plotting the expression of the interaction pair consisting of THY1, which should be expressed by the cancer cells and the ITGAX-ITGB2 complex, instead expressed by the immune cells.
+````
+scTHI.plotPairs(scTHIresult = BCH836.result, cexPoint = 0.8, interactionToplot = "THY1_ITGAX:ITGB2")
+````
+[[images/plotPairs.png]]
+The THY1 gene appears uniformly expressed in tumor cells, and in according to results table, it was expressed in 76% of malignant cells at the top 10% of the ranked gene list of each cell. On the other hand the ITGAX-ITGB2 complex is highly specific of the Immune cluster, where it is expressed by 92% of the cells at the top 10% of the ranked gene list of each cell.
+
+### Tumor microenvironment classification
+Another important problem in study tumor-host interaction, is the exact classification of all cell types that make up the tumor microenvironment. Generally, tools for single cell data analysis are based on the use of marker genes to classify different cell types identified by clustering approaches. This strategy is not always the most accurate, so we propose a different approach to the classification of TME based on gene signature enrichment analysis. The `TME.classification` implements the Mann-Whitney-Wilcoxon Gene Set Test (MWW-GST) algorithm [4] and tests for each cell the enrichment of a collection of signatures of different cell types, with greater interest for the Immune System and the Central Nervous System cells. Thus, each cell is associated with a specific phenotype based on the more significant enriched gene set. 
+Let's try to classify the TME cells of the BCH836 patient, excluding malignant cells from the dataset.
+````
+Tme.cells <- rownames(H3K27.meta)[which(H3K27.meta$Type != "Malignant")]
+H3K27.tme <- H3K27[, Tme.cells] 
+````
+Note that `TME.classification` function can take a long time if the number of cells to test is large.
+````
+Class <- TME.classification(expMat = H3K27.tme, ncore = 48) 
+## Class
+## Oligodendrocytes        Microglia        Monocytes      Macrophages 
+##               34               24               19                4 
+##       Adipocytes           Bcells      Eosinophils    MacrophagesM2 
+##                1                1                1                1 
+##    NaturalKiller               nc      Neutrophils            Tregs 
+##                1                1                1                1
+````
+The H3K27M dataset annotation table suggests that non-tumor cells from BCH836 patient are composed by 54 Immune and 34 Oligodendrocyte cells, respectively. The TME.classification function identifies a similar number of Oligodendrocytes and Immune cells, distinguishing the latter mainly in Microglia, Monocytes and Macrophages and fewer other Immune cells.
+````
+table(Class$Class[Tme.cells], H3K27.meta[Tme.cells, "Type"])
+##                   
+##                    Filter Immune cell Oligodendrocyte
+##   Adipocytes            0           0               1
+##   Bcells                0           1               0
+##   Eosinophils           0           1               0
+##   Macrophages           0           4               0
+##   MacrophagesM2         0           1               0
+##   Microglia             0          24               0
+##   Monocytes             0          19               0
+##   NaturalKiller         0           1               0
+##   nc                    0           0               1
+##   Neutrophils           0           1               0
+##   Oligodendrocytes      2           0              32
+##   Tregs                 0           1               0
+````
+Finally, using the previously calculated t-SNE or a set of user-defined coordinates, you can view the new classification of the TME.
+````
+TME.plot(tsneData = BCH836.result$tsneData, Class,cexPoint = 0.8)
+````
+[[images/plotTME.png]]
+##### References
+1. Filbin, M. G., Tirosh, I., Hovestadt, V., Shaw, M. L., Escalante, L. E., Mathewson, N. D., ... & Haberler, C. (2018). Developmental and oncogenic programs in H3K27M gliomas dissected by single-cell RNA-seq. Science, 360(6386), 331-335.
+
+2. Vento-Tormo, R., Efremova, M., Botting, R. A., Turco, M. Y., Vento-Tormo, M., Meyer, K. B., ... & Gardner, L. (2018). Single-cell reconstruction of the early maternal???fetal interface in humans. Nature, 563(7731), 347.
+
+3. Maaten, L. V. D., & Hinton, G. (2008). Visualizing data using t-SNE. Journal of machine learning research, 9(Nov), 2579-2605.
+
+4. Frattini, V., Pagnotta, S. M., Fan, J. J., Russo, M. V., Lee, S. B., Garofano, L., ... & Frederick, V. (2018). A metabolic function of FGFR3-TACC3 gene fusions in cancer. Nature, 553(7687), 222.
