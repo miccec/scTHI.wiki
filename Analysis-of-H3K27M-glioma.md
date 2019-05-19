@@ -2,7 +2,7 @@
 
 
 ### Input Data
-As input, the scTHI package expects a matrix of count data (or normalized counts) obtained from single cell RNA-seq experiment, where rows are genes presented with Hugo Symbols and columns are cells. For a practical demonstration, let's use the scRNA-seq data available on the Broad Institute Single-Cell Portal (https://portals.broadinstitute.org/single_cell/study/single-cell-analysis-in-pediatric-midline-gliomas-withhistone-h3k27m-mutation) [1]. The dataset provides 3,321 scRNA-seq profiles from six primary Glioma (H3K27M-glioma), and includes both malignant cells and several tumor microenvironment cell types, as immune cells and oligodendrocytes. Our goal is to identify the significant ligand-receptor interactions that are established between cancer and immune cells present in the tumor microenvironment. For this reason, after downloading H3K27M-glioma data we preprocessed them, selecting only one sample of interest (i.e. BCH836), removing zero genes, trasforming data in TMP e log2, and appling quantile normalization. Processed data can be loaded as follows:
+The scTHI package requires a matrix of count data (or normalized counts) from single cell RNA-seq experiments, where rows are genes presented with Hugo Symbols and columns are cells. For a practical demonstration, we will use the scRNA-seq data available on the Broad Institute Single-Cell Portal (https://portals.broadinstitute.org/single_cell/study/single-cell-analysis-in-pediatric-midline-gliomas-withhistone-h3k27m-mutation) [1]. The dataset provides 3,321 scRNA-seq profiles from six primary Glioma (H3K27M-glioma), and includes both malignant cells and several tumor microenvironment cell types, as immune cells and oligodendrocytes. Our goal is to identify the significant ligand-receptor interactions that are established between cancer and immune cells present in the tumor microenvironment. For this reason, after downloading H3K27M-glioma data we preprocessed them, selecting only one sample of interest (i.e. BCH836), removing not-expresse genes, transforming data in log TPM , and applying quantile normalization. Processed are included in the package and can be loaded as follows:
 
 ```
 library(scTHI)
@@ -16,13 +16,13 @@ table(H3K27.meta$Type)
  ##          Filter     Immune cell       Malignant Oligodendrocyte 
  ##               2              53             438              34
 ```
-We will use the cells annotated as maligname and Immune
+We will use the cells annotated as Malignant and Immune
 ```
 Malignant <- rownames(H3K27.meta)[H3K27.meta$Type == "Malignant"]
 Immune <- rownames(H3K27.meta)[H3K27.meta$Type == "Immune cell"]
 ```
 ### Run scTHI.score
-Let's run `scTHI.score` in order to detect significant ligand-receptor interactions occurring between cancer and immune cells. The function implements an R version of CellPhoneDB tool [2], and includes a set of filters to make more stringent and efficient the analysis. In particular, a score is computed for each interaction pair. This score does not simply reflect the average expression of the two partners in the interaction pair, but indicates the percentage of cells that express the interaction pair at the top of the ordered gene list. Furthermore, it consider a gene expressed in a cell, only if it is in the top 10% of the ranked gene list, as set in `topRank` argument. 
+The function `scTHI.score` can be used  to detect significant ligand-receptor interactions occurring between cancer and immune cells. The function uses a set of 1implements an R version of CellPhoneDB tool [2], and includes a set of filters to make more stringent and efficient the analysis. In particular, a score is computed for each interaction pair. This score does not simply reflect the average expression of the two partners in the interaction pair, but indicates the percentage of cells that express the interaction pair at the top of the ordered gene list. Furthermore, it consider a gene expressed in a cell, only if it is in the top 10% of the ranked gene list, as set in `topRank` argument. 
 Important to consider is that interactions are not symmetric, so partnerA expression is considered on the first cluster (in the example the Malignant cells), and partnerB expression is considered on the second cluster (i.e. Immune cells). 
 
 ```
