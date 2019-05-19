@@ -25,5 +25,11 @@ table(H3K27.meta$Type)
  ##          Filter     Immune cell       Malignant Oligodendrocyte 
  ##               2              53             438              34
 ```
+We will use the cells annotated as maligname and Immune
+```
+Malignant <- rownames(H3K27.meta)[H3K27.meta$Type == "Malignant"]
+Immune <- rownames(H3K27.meta)[H3K27.meta$Type == "Immune cell"]
+```
+
 
 [[images/plotScore1.png]]
