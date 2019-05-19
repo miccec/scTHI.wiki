@@ -64,7 +64,12 @@ head(BCH836.result$result)
 ## THY1_ITGB2:ITGAM               0.62      9.18 # 6.85  0.69        0.02
 ```
 An easier way to view results is to use the function `scTHI.plotResult`. Setting the argument `plotType` as "score" it is possible to display the score of each pair through barplots. The number of asterisks indicates significance. Otherwise, setting the argument `plotType` as "pair", for each pair are shown bar plots displaying the percentage of cells in each cluster expressing partner A and partner B, respectively.
-``
+```
 scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "score")
-``
+```
 [[images/plotScore1.png]]
+
+````
+scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "pair", legendPos = "topright")
+````
+[[images/plotScore2.png]]
