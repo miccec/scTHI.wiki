@@ -30,6 +30,41 @@ We will use the cells annotated as maligname and Immune
 Malignant <- rownames(H3K27.meta)[H3K27.meta$Type == "Malignant"]
 Immune <- rownames(H3K27.meta)[H3K27.meta$Type == "Immune cell"]
 ```
+### Run scTHI.score
+Let's run `scTHI.score` in order to detect significant ligand-receptor interactions occurring between cancer and immune cells. The function implements an R version of CellPhoneDB tool [2], and includes a set of filters to make more stringent and efficient the analysis. In particular, a score is computed for each interaction pair. This score does not simply reflect the average expression of the two partners in the interaction pair, but indicates the percentage of cells that express the interaction pair at the top of the ordered gene list. Furthermore, it consider a gene expressed in a cell, only if it is in the top 10% of the ranked gene list, as set in `topRank` argument. 
+Important to consider is that interactions are not symmetric, so partnerA expression is considered on the first cluster (in the example the Malignant cells), and partnerB expression is considered on the second cluster (i.e. Immune cells). 
 
-
+```
+BCH836.result <- scTHI.score(expMat = H3K27, cellCusterA = Malignant, cellCusterB = Immune, 
+                             cellCusterAName = "Malignant", cellCusterBName = "Immune", 
+                             topRank = 10, PValue = TRUE, pvalueCutoff = 0.05, nPermu = 100, 
+                             ncore = 48)
+## [1] "Computed 1031 ranked values for partner A"
+## [1] "Computed 1031 ranked values for partner B"
+## [1] "THY1_ITGAX:ITGB2" "PTN_PLXNB2"       "KLRC2_HLA-E"     
+## [4] "THY1_ITGB2:ITGAM"
+```
+As result are shown only significant interaction pairs, for which partner A and partner B are expressed in at least 50% of the cells of the respective clusters, as set in `filterCutoff` argument. P-value computation is optional and is estimated by permuting the mates of interaction pairs. Result also includes two columns with the average expression values of each partner in the respective clusters.
+```
+head(BCH836.result$result)
+##                    interationPair interactionType partnerA    partnerB
+## THY1_ITGAX:ITGB2 THY1_ITGAX:ITGB2         complex     THY1 ITGAX:ITGB2
+## PTN_PLXNB2             PTN_PLXNB2          simple      PTN      PLXNB2
+## KLRC2_HLA-E           KLRC2_HLA-E          simple    KLRC2       HLA-E
+## THY1_ITGB2:ITGAM THY1_ITGB2:ITGAM         complex     THY1 ITGB2:ITGAM
+##                  rnkPartnerA_Malignant expValueA_Malignant
+## THY1_ITGAX:ITGB2                  0.76                6.94
+## PTN_PLXNB2                        0.98                9.64
+## KLRC2_HLA-E                       0.50                4.98
+## THY1_ITGB2:ITGAM                  0.76                6.94
+##                  rnkPartnerB_Immune expValueB_Immune SCORE SCOREpValue
+## THY1_ITGAX:ITGB2               0.92      8.08 # 9.18  0.84        0.01
+## PTN_PLXNB2                     0.62             6.23  0.80        0.01
+## KLRC2_HLA-E                    1.00            10.49  0.75        0.02
+## THY1_ITGB2:ITGAM               0.62      9.18 # 6.85  0.69        0.02
+```
+An easier way to view results is to use the function `scTHI.plotResult`. Setting the argument `plotType` as "score" it is possible to display the score of each pair through barplots. The number of asterisks indicates significance. Otherwise, setting the argument `plotType` as "pair", for each pair are shown bar plots displaying the percentage of cells in each cluster expressing partner A and partner B, respectively.
+``
+scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "score")
+``
 [[images/plotScore1.png]]
