@@ -9,7 +9,7 @@ library(scTHI)
 load(system.file("exdata","H3K27_PatientBCH836.RData", package = "scTHI", mustWork = TRUE))
 ```
 H3K27.meta includes the annotation of each cell, so as to identify the tumor cells and the immune cells in BCH836 patient:
-Data can also be downloaded from [data/H3K27_PatientBCH386.Rdata](data/H3K27_PatientBCH386.Rdata)
+
 ```
 table(H3K27.meta$Type)
  ## 
