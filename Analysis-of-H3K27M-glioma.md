@@ -1,4 +1,4 @@
-
+* 
 
 
 ### Input Data
@@ -32,7 +32,7 @@ A p-value for each pair is computed, based on a null model from random permutati
 BCH836.result <- scTHI.score(expMat = H3K27, cellCusterA = Malignant, cellCusterB = Immune, 
                              cellCusterAName = "Malignant", cellCusterBName = "Immune", 
                              topRank = 10, PValue = TRUE, pvalueCutoff = 0.05, nPermu = 100, 
-                             ncore = 48)
+                             ncore = 8)
 ## [1] "Computed 1031 ranked values for partner A"
 ## [1] "Computed 1031 ranked values for partner B"
 ## [1] "THY1_ITGAX:ITGB2" "PTN_PLXNB2"       "KLRC2_HLA-E"     
