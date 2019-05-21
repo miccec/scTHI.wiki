@@ -6,7 +6,7 @@ The scTHI package requires a matrix of count data (or normalized counts) from si
 
 ```
 library(scTHI)
-load(system.file("exdata","H3K27_PatientBCH836.RData", package = "scTHI", mustWork = TRUE))
+load(url("https://github.com/miccec/scTHI.datasets/raw/master/H3K27_PatientBCH836.RData"))
 ```
 H3K27.meta includes the annotation of each cell, so as to identify the tumor cells and the immune cells in BCH836 patient:
 
