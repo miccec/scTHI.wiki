@@ -2,7 +2,7 @@
 ### Input Data
 The scTHI package requires a matrix of count data (or normalized counts) from single cell RNA-seq experiments, where rows are genes presented with Hugo Symbols and columns are cells. For a practical demonstration, we will use the scRNA-seq data available on the Broad Institute Single-Cell Portal (https://portals.broadinstitute.org/single_cell/study/single-cell-analysis-in-pediatric-midline-gliomas-withhistone-h3k27m-mutation) [1]. The dataset provides 3,321 scRNA-seq profiles from six primary Glioma (H3K27M-glioma), and includes both malignant cells and several tumor microenvironment cell types, as immune cells and oligodendrocytes. Our goal is to identify the significant ligand-receptor interactions that are established between cancer and immune cells present in the tumor microenvironment. For this reason, after downloading H3K27M-glioma data we preprocessed them, selecting only one sample of interest (i.e. BCH836), removing not-expresse genes, transforming data in log TPM , and applying quantile normalization. Processed are included in the package and can be loaded as follows:
 
-```
+```{r}
 library(scTHI)
 load(url("https://github.com/miccec/scTHI.datasets/raw/master/H3K27_PatientBCH836.RData"))
 ```
@@ -31,29 +31,29 @@ BCH836.result <- scTHI.score(expMat = H3K27, cellCusterA = Malignant, cellCuster
                              cellCusterAName = "Malignant", cellCusterBName = "Immune", 
                              topRank = 10, PValue = TRUE, pvalueCutoff = 0.05, nPermu = 100, 
                              ncore = 8)
-## [1] "Computed 1031 ranked values for partner A"
-## [1] "Computed 1031 ranked values for partner B"
-## [1] "THY1_ITGAX:ITGB2" "PTN_PLXNB2"       "KLRC2_HLA-E"     
-## [4] "THY1_ITGB2:ITGAM"
+[1] "Computed 2409 ranked values for partner A"
+[1] "Computed 2409 ranked values for partner B"
+## [1] "RPS19_C5AR1"      "THY1_ITGAX:ITGB2" "B2M_HLA-F"        "PTN_PLXNB2"       "SERPINE2_LRP1"    "B2M_LILRB1"       "PSAP_LRP1"        "KLRC2_HLA-E" 
+## [9] "VCAN_ITGB1"       "THY1_ITGB2:ITGAM" "VCAN_TLR2"        "HLA-A_APLP2"      "CALR_LRP1"        "HLA-A_LILRB1"     "MDK_LRP1"
 ```
 For which partner A and partner B are expressed in at least 50% of the cells of the respective clusters, as set in `filterCutoff` argument. P-value computation is optional and is estimated by permuting the mates of interaction pairs. Result also includes two columns with the average expression values of each partner in the respective clusters.
 ```
 head(BCH836.result$result)
-##                    interationPair interactionType partnerA    partnerB
-## THY1_ITGAX:ITGB2 THY1_ITGAX:ITGB2         complex     THY1 ITGAX:ITGB2
-## PTN_PLXNB2             PTN_PLXNB2          simple      PTN      PLXNB2
-## KLRC2_HLA-E           KLRC2_HLA-E          simple    KLRC2       HLA-E
-## THY1_ITGB2:ITGAM THY1_ITGB2:ITGAM         complex     THY1 ITGB2:ITGAM
-##                  rnkPartnerA_Malignant expValueA_Malignant
-## THY1_ITGAX:ITGB2                  0.76                6.94
-## PTN_PLXNB2                        0.98                9.64
-## KLRC2_HLA-E                       0.50                4.98
-## THY1_ITGB2:ITGAM                  0.76                6.94
-##                  rnkPartnerB_Immune expValueB_Immune SCORE SCOREpValue
-## THY1_ITGAX:ITGB2               0.92      8.08 # 9.18  0.84        0.01
-## PTN_PLXNB2                     0.62             6.23  0.80        0.01
-## KLRC2_HLA-E                    1.00            10.49  0.75        0.02
-## THY1_ITGB2:ITGAM               0.62      9.18 # 6.85  0.69        0.02
+##                   interationPair interactionType partnerA    partnerB rnkPartnerA_Malignant expValueA_Malignant rnkPartnerB_Immune expValueB_Immune SCORE
+## RPS19_C5AR1           RPS19_C5AR1          simple    RPS19       C5AR1                  0.97                9.37               0.89             7.82 0.930
+## THY1_ITGAX:ITGB2 THY1_ITGAX:ITGB2         complex     THY1 ITGAX:ITGB2                  0.76                6.94               0.92      8.08 # 9.18 0.840
+## B2M_HLA-F               B2M_HLA-F          simple      B2M       HLA-F                  0.95                 9.4               0.66             6.34 0.805
+## PTN_PLXNB2             PTN_PLXNB2          simple      PTN      PLXNB2                  0.98                9.64               0.62             6.23 0.800
+## SERPINE2_LRP1       SERPINE2_LRP1          simple SERPINE2        LRP1                  0.97                9.77               0.60              6.3 0.785
+## B2M_LILRB1             B2M_LILRB1          simple      B2M      LILRB1                  0.95                 9.4               0.60             5.91 0.775
+                 pValue FDR
+## RPS19_C5AR1           0   0
+## THY1_ITGAX:ITGB2      0   0
+## B2M_HLA-F             0   0
+## PTN_PLXNB2            0   0
+## SERPINE2_LRP1         0   0
+##  B2M_LILRB1            0   0
+
 ```
 The function `scTHI.plotResult` with argument `plotType` as "score" displays the score of each significant  pair through barplots. The number of asterisks indicates significance. Otherwise, setting the argument `plotType` as "pair", for each pair are shown bar plots displaying the percentage of cells in each cluster expressing partner A and partner B, respectively.
 ```
@@ -62,7 +62,7 @@ scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "score"
 [[images/plotScore1.png]]
 
 ````
-scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "pair", legendPos = "topright")
+scTHI.plotResult(scTHIresult = BCH836.result, cexNames = 0.7, plotType = "pair")
 ````
 [[images/plotScore2.png]]
 
@@ -79,7 +79,7 @@ scTHI.plotCluster(scTHIresult = BCH836.result, cexPoint = 0.8, legendPos = "bott
 
 On the other hand the scTHI.plotPairs function colors the cells on the t-SNE based on the expression levels of a user-defined interaction pair. For example, let’s try plotting the expression of the interaction pair consisting of THY1, which should be expressed by the cancer cells and the ITGAX-ITGB2 complex, instead expressed by the immune cells.
 ````
-scTHI.plotPairs(scTHIresult = BCH836.result, cexPoint = 0.8, interactionToplot = "THY1_ITGAX:ITGB2")
+scTHI.plotPairs(scTHIresult = BCH836.result, cexPoint = 0.8, interactionToplot = "RPS19_C5AR1")
 ````
 [[images/plotPairs.png]]
 The THY1 gene appears uniformly expressed in tumor cells, and in according to results table, it was expressed in 76% of malignant cells at the top 10% of the ranked gene list of each cell. On the other hand the ITGAX-ITGB2 complex is highly specific of the Immune cluster, where it is expressed by 92% of the cells at the top 10% of the ranked gene list of each cell.
@@ -125,6 +125,7 @@ Finally, using the previously calculated t-SNE or a set of user-defined coordina
 TME.plot(tsneData = BCH836.result$tsneData, Class,cexPoint = 0.8)
 ````
 [[images/plotTME.png]]
+
 ##### References
 1. Filbin, M. G., Tirosh, I., Hovestadt, V., Shaw, M. L., Escalante, L. E., Mathewson, N. D., ... & Haberler, C. (2018). Developmental and oncogenic programs in H3K27M gliomas dissected by single-cell RNA-seq. Science, 360(6386), 331-335.
 
