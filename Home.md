@@ -13,6 +13,6 @@ library(scTHI)
 Here some guided examples of the use of scTHI:
 
 * [Analysis of H3K27M glioma from Fibin et al. Science 2018](https://github.com/miccec/scTHI/wiki/Analysis-of-H3K27M-glioma)
-* [Analysis of new dataset](https://github.com/miccec/scTHI/wiki/Analysis-of-new)
+* [Analysis of MGH45 from Venteicher et al. Science 2017 ](https://github.com/miccec/scTHI/wiki/Analysis-of-MGH45)
 
 
