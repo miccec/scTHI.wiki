@@ -1,8 +1,7 @@
 analysis-of-MGH45
 ================
 
-Read the data form gitgub
--------------------------
+
 
 ### Input Data
 
