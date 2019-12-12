@@ -15,7 +15,7 @@ readGz <- function(file_url) {
 }
 
 MGH45 <- readGz("https://github.com/miccec/scTHI.datasets/raw/master/MGH45data.csv.gz")
-MGH45.annotation <- read.csv(url("https://github.com/miccec/scTHI.datasets/raw/master/MGH45annotation.csv"))
+MGH45.annotation <- read.csv(url("https://github.com/miccec/scTHI.datasets/raw/master/MGH45annotation.csv"),as.is=TRUE)
 ```
 
 MGH45annotation includes the annotation of each cell, so as to distinguish the tumor and non-malignant cells in MGH45 patient:
